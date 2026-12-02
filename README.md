@@ -33,7 +33,7 @@ BUET students, behind one sign-in, with every post from someone on your campus.
 [Product tour](#product-tour) · [How a post moves](#how-a-post-moves) ·
 [Campus assistant](#campus-assistant) ·
 [Privacy and your data](#privacy-and-your-data) · [Data model](#data-model) ·
-[Architecture](#architecture) · [Performance](#performance) · [Benchmarks](#benchmarks) ·
+[Architecture](#architecture) · [Performance](#performance) · [Benchmarks](#benchmarks) · [Targets](#target-benchmarks) ·
 [Quality](#quality-and-safety) · [Get started](#get-started) ·
 [Status](#project-status-and-next-steps)
 
@@ -420,6 +420,20 @@ SKIP_LIGHTHOUSE=1 ./scripts/benchmark.sh        # size only
 
 It needs Node and, for Lighthouse, Google Chrome or Chromium (set `CHROME_PATH` if it is not
 found). Your scores depend on your machine and network; the table above comes from Google's.
+
+## Target benchmarks
+
+The lab scores are already 100, so the next targets are about real visitors: the first visit after
+a quiet spell, real phones, the admin page and the API. Measured with the same tools as
+[Benchmarks](#benchmarks) unless a row says otherwise.
+
+| Metric | Now | Target | How to get there |
+| --- | --- | --- | --- |
+| First visit after the site has been idle | Up to about a minute (Render's free plan sleeps when idle) | **under 3 s** | The uptime check (`.github/workflows/uptime.yml`) runs every 6 hours, so it doesn't keep the site awake. A ping every 10 minutes would, but it would use most of Render's 750 free hours a month, which this account's other services share. The real fix is an instance that doesn't sleep: a paid Render plan or another host. Measure with `curl -w '%{time_total}'` after an hour of no traffic. |
+| Real phone, mobile LCP | Not measured | **under 2.5 s on a mid-range Android over 4G** | PageSpeed's 0.9 s is emulated. Time a real device through Chrome remote debugging, or a WebPageTest phone, and record it here. |
+| Admin overview JavaScript, gzipped | 119 KB | **under 60 KB** | Almost all of it is Recharts (`src/components/admin/overview.tsx`), which already loads only on `/admin`. Import only the chart parts in use, load each chart when it scrolls into view, or draw the simple bar and line charts as plain SVG. `SKIP_LIGHTHOUSE=1 ./scripts/benchmark.sh` shows the size. |
+| API response time, p95 | Not measured | **under 100 ms for board pages** | Add a load test, `autocannon` against a local server with the test database, for the busiest endpoints (notices, lost and found, lending), and record p50, p95 and requests per second the way GoCart's and ShopNiro's checkout benchmarks do. |
+| Lighthouse, signed-in pages | Not measured (only the public landing page) | **90 or higher on every board** | Lighthouse needs a session. Run it with a saved test login, as the Playwright accessibility suite already does. |
 
 ## Quality and safety
 
