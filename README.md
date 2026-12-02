@@ -33,7 +33,7 @@ BUET students, behind one sign-in, with every post from someone on your campus.
 [Product tour](#product-tour) · [How a post moves](#how-a-post-moves) ·
 [Campus assistant](#campus-assistant) ·
 [Privacy and your data](#privacy-and-your-data) · [Data model](#data-model) ·
-[Architecture](#architecture) · [Performance](#performance) ·
+[Architecture](#architecture) · [Performance](#performance) · [Benchmarks](#benchmarks) ·
 [Quality](#quality-and-safety) · [Get started](#get-started) ·
 [Status](#project-status-and-next-steps)
 
@@ -394,8 +394,32 @@ Measured on the production build of 23 Nov 2026 (`npm run build`):
 
 Every page except the landing page loads on demand, so students never download
 the charting code. **Read with care:** these are file sizes, not load times.
-No phone or Lighthouse timing has been recorded yet, and the free Render plan
-sleeps when idle, so the first visit after a quiet spell takes up to a minute.
+Lighthouse scores are under [Benchmarks](#benchmarks); no real phone has been timed yet. The free
+Render plan sleeps when idle, so the first visit after a quiet spell takes up to a minute.
+
+## Benchmarks
+
+| Benchmark | Result | Measured |
+| --- | --- | --- |
+| **Lighthouse, live site, mobile** | **100** performance, **100** accessibility, **100** best practices, **100** SEO; FCP 0.9 s, LCP 0.9 s, TBT 10 ms, CLS 0.002 | 2 Dec 2026, [PageSpeed Insights](https://pagespeed.web.dev/analysis/https-csb2-sg-yhv2-onrender-com/jswhlah8mbis5q4yqfqegb?form_factor=mobile) |
+| **Lighthouse, live site, desktop** | **100** in all four; FCP 0.2 s, LCP 0.6 s, TBT 20 ms | Same run |
+| **Landing page download** | 125 KB gzipped: 107 KB JavaScript, 18 KB CSS. Every other page loads on demand (1–16 KB each); the admin charts (119 KB) load only on `/admin` | 2 Dec 2026, `vite build` |
+| **Access rules** | 59 PL/pgSQL functions; 60 API tests against a real PostgreSQL, one for every access rule | `npm test` |
+
+PageSpeed Insights runs Lighthouse on Google's servers with simulated mobile throttling (a slow
+4G connection and a CPU four times slower). The site was visited once first, so Render's
+cold start is not counted. Lab scores like these are not real visitors on real phones.
+
+### Run it yourself
+
+```bash
+./scripts/benchmark.sh                          # landing-page size + Lighthouse on the live site
+./scripts/benchmark.sh http://localhost:4173/   # Lighthouse on a local `npm run preview`
+SKIP_LIGHTHOUSE=1 ./scripts/benchmark.sh        # size only
+```
+
+It needs Node and, for Lighthouse, Google Chrome or Chromium (set `CHROME_PATH` if it is not
+found). Your scores depend on your machine and network; the table above comes from Google's.
 
 ## Quality and safety
 
@@ -428,7 +452,7 @@ What this does not prove yet:
 | Email verification codes in production | **Built and tested; waiting on the Brevo account** |
 | Branch protection on `main` | **Not set** |
 | A deliberate rollback drill | **Not done** |
-| Load time on a real phone | **Not measured** |
+| Load time on a real phone | **Not measured.** Lighthouse lab scores are in [Benchmarks](#benchmarks) |
 
 ## Engineering
 
@@ -614,7 +638,7 @@ server/
 schema.sql            Tables, 4 migrations and 56 PL/pgSQL and SQL functions
 tests/api/            Node test-runner tests against a real PostgreSQL
 tests/e2e/            Playwright smoke and accessibility tests
-scripts/              Database reset, sample data, README captures
+scripts/              Database reset, sample data, README captures, benchmark.sh
 docs/                 Runbook and launch evidence
 .github/workflows/    CI and deploy, nightly backup, uptime check
 ```
