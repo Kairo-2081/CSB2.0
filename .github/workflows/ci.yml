@@ -17,8 +17,8 @@ jobs:
     name: Lint, types, build, audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: package.json
           cache: npm
@@ -33,7 +33,7 @@ jobs:
     name: Secret scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
@@ -56,8 +56,8 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://csb:csb@localhost:5432/csb_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: package.json
           cache: npm
@@ -82,8 +82,8 @@ jobs:
       PORT: "3001"
       E2E_BASE_URL: http://localhost:3001
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: package.json
           cache: npm
@@ -98,7 +98,7 @@ jobs:
       - if: failure()
         run: cat server.log
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-traces
           path: test-results/
