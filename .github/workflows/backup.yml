@@ -50,7 +50,7 @@ jobs:
           rm csb2.dump
           echo "name=$name" >> "$GITHUB_OUTPUT"
       - if: steps.check.outputs.ran == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ steps.dump.outputs.name }}
           path: ${{ steps.dump.outputs.name }}
@@ -75,7 +75,7 @@ jobs:
       PASS: ${{ secrets.BACKUP_PASSPHRASE }}
       PGPASSWORD: restore
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: ${{ needs.backup.outputs.name }}
       - name: Install the PostgreSQL 18 client
