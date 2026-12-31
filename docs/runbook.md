@@ -59,9 +59,10 @@ Log every restore test in [`evidence/restore-log.md`](evidence/restore-log.md).
 **The site is down or very slow**
 
 1. `curl https://csb2-sg-yhv2.onrender.com/api/health`. The first call after sleep can take a minute.
-2. Render → service → Logs. Lines are JSON; 500s carry a `requestId` that matches the `requestId` the user saw.
-3. `"database":"unreachable"`: check Neon status and that the project is not suspended or over its quota. Neon → Monitoring.
-4. A failed deploy: roll back (above).
+2. "This service has been suspended" with a 503 comes from Render, not the app. Open the service in Render to see why. On the free plan, all services in the workspace share the monthly instance hours, and running out suspends every one of them until the next month or a paid plan. Deploy hooks are refused too (HTTP 409).
+3. Render → service → Logs. Lines are JSON; 500s carry a `requestId` that matches the `requestId` the user saw.
+4. `"database":"unreachable"`: check Neon status and that the project is not suspended or over its quota. Neon → Monitoring.
+5. A failed deploy: roll back (above).
 
 The Uptime check workflow calls `/api/health` every 6 hours and emails the repository owner when it fails.
 

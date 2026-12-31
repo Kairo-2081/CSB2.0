@@ -124,4 +124,9 @@ jobs:
             echo "::warning::$NAME is not set; skipping deploy. Add it under Settings -> Secrets and variables -> Actions."
             exit 0
           fi
-          curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy of $GITHUB_REF_NAME started"
+          status=$(curl -sS -X POST -o /dev/null -w '%{http_code}' "$HOOK")
+          case "$status" in
+            2*) echo "Deploy of $GITHUB_REF_NAME started" ;;
+            409) echo "::error::Render refused the deploy (HTTP 409). Check whether the service is suspended: docs/runbook.md, \"The site is down\"."; exit 1 ;;
+            *) echo "::error::The deploy hook answered HTTP $status."; exit 1 ;;
+          esac
